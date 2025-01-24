@@ -169,7 +169,7 @@ Java_org_codeaurora_snapcamextension_MainActivity_setFDFeature(JNIEnv *env, jobj
             }
             m_qfdsInitializeData.bufferRequirementIndex = bufferChosen;
             m_qfdsInitializeData.hQFDService = m_pQFDSHandle;
-
+            m_qfdsInitializeData.executionMode = QFDSUsecaseNonStreaming;;
             m_qfdsInterface.pInitialize(m_qfdsInitializeData);
 
         m_bufferIndex = bufferChosen;

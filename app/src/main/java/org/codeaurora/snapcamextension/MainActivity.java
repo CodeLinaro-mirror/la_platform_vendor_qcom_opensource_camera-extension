@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
     String[] permissionsToRequest = new String[mNumPermissionsToRequest];
     Bitmap mCurBitmap;
 
-    int faceInfo_size = 3028;
+    int faceInfo_size = 3060;
     int faceROI_Size = 40;
     int faceMark_size = 56;
     int faceCount_size = 2716;
