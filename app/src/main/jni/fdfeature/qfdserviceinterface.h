@@ -22,8 +22,73 @@
 /// The status returned from functions
 typedef int32_t QFDSStatus;
 
-static const QFDSStatus FDStatusSuccess = 0;  ///< Operation was successful
-static const QFDSStatus FDStatusEFailed = 1;  ///< Operation encountered unspecified error
+static const QFDSStatus FDStatusSuccess           = 0;    ///< Operation was successful
+static const QFDSStatus FDStatusEFailed           = 1;    ///< Operation encountered unspecified error
+static const QFDSStatus FDStatusEUnsupported      = 2;    ///< Operation is not supported
+static const QFDSStatus FDStatusEInvalidState     = 3;    ///< Invalid state
+static const QFDSStatus FDStatusEInvalidArg       = 4;    ///< Invalid argument
+static const QFDSStatus FDStatusEInvalidPointer   = 5;    ///< Invalid memory pointer
+static const QFDSStatus FDStatusENoSuch           = 6;    ///< No such item exists or is valid
+static const QFDSStatus FDStatusEOutOfBounds      = 7;    ///< Out of bounds
+static const QFDSStatus FDStatusENoMemory         = 8;    ///< Out of memory
+static const QFDSStatus FDStatusETimeout          = 9;    ///< Operation timed out
+static const QFDSStatus FDStatusENoMore           = 10;   ///< No more items available
+static const QFDSStatus FDStatusENeedMore         = 11;   ///< Operation requires more
+static const QFDSStatus FDStatusEExists           = 12;   ///< Item exists
+static const QFDSStatus FDStatusEPrivLevel        = 13;   ///< Privileges are insufficient for requested operation
+static const QFDSStatus FDStatusEResource         = 14;   ///< Resources are insufficient for requested operation
+static const QFDSStatus FDStatusEUnableToLoad     = 15;   ///< Unable to load library/object
+static const QFDSStatus FDStatusEInProgress       = 16;   ///< Operation is already in progress
+static const QFDSStatus FDStatusETryAgain         = 17;   ///< Could not complete request; try again
+static const QFDSStatus FDStatusEBusy             = 18;   ///< Device or resource busy
+static const QFDSStatus FDStatusEReentered        = 19;   ///< Non re-entrant API re-entered
+static const QFDSStatus FDStatusEReadOnly         = 20;   ///< Cannot change read-only object or parameter
+static const QFDSStatus FDStatusEOverflow         = 21;   ///< Value too large for defined data type
+static const QFDSStatus FDStatusEOutOfDomain      = 22;   ///< Math argument or result out of domain
+static const QFDSStatus FDStatusEInterrupted      = 23;   ///< Waitable call is interrupted
+static const QFDSStatus FDStatusEWouldBlock       = 24;   ///< Operation would block
+static const QFDSStatus FDStatusETooManyUsers     = 25;   ///< Too many users
+static const QFDSStatus FDStatusENotImplemented   = 26;   ///< Function or method is not implemented
+static const QFDSStatus FDStatusEDisabled         = 27;   ///< Feature disabled (by an override for example)
+static const QFDSStatus FDStatusECancelledRequest = 28;   ///< Flush in progress or bind import failure
+static const QFDSStatus FDStatusECoreNullMetadata = 29;   ///< Metadata is null
+static const QFDSStatus FDStatusEInducedError     = 30;   ///< Induced error using error inducement framework
+static const QFDSStatus FDStatusEFenceGroupError  = 31;   ///< Composite fence group configure incorrect
+static const QFDSStatus FDStatusECSLStreamOn      = 32;   ///< Error Streaming CSL On
+static const QFDSStatus FDStatusEAlreadyCompleted = 33;   ///< Error indicating the request is already completed
+static const QFDSStatus FDStatusEOEMStatus1       = 34;   ///< Error used by OEMs for customizations
+static const QFDSStatus FDStatusEOEMStatus2       = 35;   ///< Error used by OEMs for customizations
+static const QFDSStatus FDStatusEOEMStatus3       = 36;   ///< Error used by OEMs for customizations
+static const QFDSStatus FDStatusEProviderNotExist = 37;   ///< No such provider exists
+
+static const QFDSStatus FDStatusMax = 255;
+
+// QFD extended error codes (Starts from 2304)
+static const QFDSStatus FDStatusExtBase                        = (FDStatusMax + 1) * 9;
+static const QFDSStatus FDStatusExtBITMLInitFailure            = FDStatusExtBase + 32;
+static const QFDSStatus FDStatusExtBITMLRegistrationInProgress = FDStatusExtBase + 33;
+static const QFDSStatus FDStatusExtBITMLRegistrationFailure    = FDStatusExtBase + 34;
+static const QFDSStatus FDStatusExtBITMLSSRRecovering          = FDStatusExtBase + 35;
+static const QFDSStatus FDStatusExtBITMLSSRRecoverFailure      = FDStatusExtBase + 36;
+
+static const QFDSStatus FDStatusExtBITMLNetworkNotPrepared     = FDStatusExtBase + 40;
+static const QFDSStatus FDStatusExtBITMLInvalidTensorSize      = FDStatusExtBase + 41;
+static const QFDSStatus FDStatusExtBITMLInvalidTensorBuf       = FDStatusExtBase + 42;
+static const QFDSStatus FDStatusExtBITMLNetworkFailure         = FDStatusExtBase + 43;
+static const QFDSStatus FDStatusExtBITMLSSR                    = FDStatusExtBase + 44;
+static const QFDSStatus FDStatusExtBITMLInvalidPickleFile      = FDStatusExtBase + 45;
+static const QFDSStatus FDStatusExtBITMLMemAllocFailure        = FDStatusExtBase + 46;
+static const QFDSStatus FDStatusExtBITMLInvalidName            = FDStatusExtBase + 47;
+static const QFDSStatus FDStatusExtBITMLInvalidClientID        = FDStatusExtBase + 48;
+static const QFDSStatus FDStatusExtBITMLInvalidNetworkID       = FDStatusExtBase + 49;
+static const QFDSStatus FDStatusExtBITMLStateError             = FDStatusExtBase + 50;
+static const QFDSStatus FDStatusExtBITMLFailure                = FDStatusExtBase + 51;
+static const QFDSStatus FDStatusExtBITMLInvalidFrameInfo       = FDStatusExtBase + 52;
+static const QFDSStatus FDStatusExtBITMLUnsigedPDUnsupport     = FDStatusExtBase + 53;
+static const QFDSStatus FDStatusExtBITMLNSPStatusFatal         = FDStatusExtBase + 54;
+static const QFDSStatus FDStatusExtBITMLVtcmAcquireFailure     = FDStatusExtBase + 55;
+static const QFDSStatus FDStatusExtBITMLHMXAcquireFailure      = FDStatusExtBase + 56;
+static const QFDSStatus FDStatusExtBITMLHMXPowerFailure        = FDStatusExtBase + 57;
 
 #if defined(__GNUC__)
 #define QFDS_VISIBILITY_PUBLIC __attribute__ ((visibility ("default")))
@@ -51,8 +116,8 @@ static const uint32_t  QFDSImagePlaneMax        = 4;   ///< Maximum number of pl
 /// @brief FD service image format type
 enum QFDSImageFormat
 {
-    QFDSImageFormat_NV12 = 0,  ///< NV12 image format type
-    QFDSImageFormat_NV21,      ///< NV21 image format type
+    QFDSImageFormat_NV12    = 0,  ///< NV12 image format type
+    QFDSImageFormat_NV21,         ///< NV21 image format type
 };
 
 /// @brief Face landmark point indices.
@@ -91,6 +156,13 @@ enum QFDSSecureMode
     QFDSSecureModeNonSecure = 0, ///< Secure process mode
     QFDSSecureModeSecure,        ///< Non secure process mode
     QFDSSecureModeMax            ///< Maximum number of secure process mode
+};
+
+/// @brief enumerates the execution mode of FD Engine
+enum QFDSExecutionMode
+{
+    QFDSUsecaseStreaming = 0,    ///< Streaming type run, with temporal information available
+    QFDSUsecaseNonStreaming      ///< Non-Streaming type run, with no temporal information
 };
 
 /// @brief Version numbers of the contour results.
@@ -324,6 +396,31 @@ struct QFDSGender
                                                     ///  Range: [0, 1000]
 };
 
+/// @brief Face skin tone index.
+enum QFDSSkinToneIndex
+{
+    QFDSSkinToneUncertain = 0,  ///< SkinTone is ambiguous
+    QFDSSkinToneBrown,          ///< Brown Skin tone
+    QFDSSkinToneDark,           ///< Dark Skin tone
+    QFDSSkinToneLightBrown,     ///< Light Brown Skin tone
+    QFDSSkinToneWhite,          ///< White Skin tone
+    QFDSSkinToneCount           ///< Max Skin Tone
+};
+
+/// @brief Conatins information on the skin tone of a face.
+struct QFDSFaceSkinTone
+{
+    bool              valid;                                    ///< Face age result is valid or not
+                                                                ///
+                                                                ///  @valuesbul
+                                                                ///  - 0 -- Not valid
+                                                                ///  - 1 -- Valid @tablebulletend
+    int32_t           faceID;                                   ///< Face ID.
+    QFDSSkinToneIndex estimatedSkinTone;                        ///< Estimated skin tone with the
+                                                                ///  highest confidence
+    uint32_t          confidences[QFDSSkinToneCount];   ///< Array of confidences for all skin tone
+};
+
 /// @brief Image plane alignment information
 struct QFDSPlaneAlignment
 {
@@ -398,6 +495,7 @@ struct QFDSFaceConfigs
     bool                     blinkEnable;       ///< To initialize Blink Detection or not
     bool                     expressionEnable;  ///< To initialize Face Expression
     bool                     genderEnable;      ///< To initialize Gender Detection or not
+    bool                     skinToneEnable;    ///< To initialize skin tone or not
 };
 
 /// @brief QFD service config of pet detetction
@@ -421,14 +519,16 @@ struct QFDSConfigSet
 /// @brief QFD service initialize data
 struct QFDSInitializeData
 {
-    QFDSHandle       hQFDService;                   ///< Handle of the QFD Service instance
-    int32_t          solutionId;                    ///< ID of the selected FD solution
-    int32_t          bufferRequirementIndex;        ///< Index of the selected buffer requirement
-    QFDSProcessMode  processMode;                   ///< QFDS processing mode.
-    QFDSSecureMode   secureMode;                    ///< QFDS secure mode.
-    bool             stabilizeEnable;               ///< To enable ROI stabilization or not
-    int32_t          numSets;                       ///< Number of the feature set(s)
-    QFDSConfigSet    configSets[QFDSFeatureSetMax]; ///< Configuration list of the feature set(s)
+    QFDSHandle        hQFDService;                   ///< Handle of the QFD Service instance
+    int32_t           solutionId;                    ///< ID of the selected FD solution
+    int32_t           bufferRequirementIndex;        ///< Index of the selected buffer requirement
+    QFDSProcessMode   processMode;                   ///< QFDS processing mode.
+    QFDSSecureMode    secureMode;                    ///< QFDS secure mode.
+    QFDSExecutionMode executionMode;                 ///< QFDS execution mode.
+    bool              stabilizeEnable;               ///< To enable ROI stabilization or not
+    bool              dynamicFPSEnable;              ///< To enable FD Dynamic FPS Control or not
+    int32_t           numSets;                       ///< Number of the feature set(s)
+    QFDSConfigSet     configSets[QFDSFeatureSetMax]; ///< Configuration list of the feature set(s)
 };
 
 /// @brief QFD service face setting
@@ -444,6 +544,7 @@ struct QFDSFaceSettings
     bool   blinkEnable;        ///< Blink feature enable / disable
     bool   expressionEnable;   ///< Expression feature enable / disable
     bool   genderEnable;       ///< Gender Feature enable / disable
+    bool   skinToneEnable;     ///< Skin tone Feature enable / disable
 };
 
 /// @brief QFD service pet setting
@@ -489,6 +590,7 @@ struct QFDSFaceInfo
     QFDSBlink           blink;            ///< Eye blink information
     QFDSFaceExpression  faceExpression;   ///< Face expression information
     QFDSGender          gender;           ///< Gender information
+    QFDSFaceSkinTone    skinTone;         ///< Information about skin tone of a face.
 };
 
 /// @brief Information for pet sparse landmark points.
