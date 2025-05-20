@@ -66,7 +66,7 @@ jint JNICALL
 Java_org_codeaurora_snapcamextension_MainActivity_initFDService(JNIEnv *env, jobject thiz) {
     // TODO: implement nativeGetLib()
     if (nullptr == m_pQFDSHandle) {
-        printf(" start to open fd api lib");
+            printf(" start to open fd api lib");
 			FDServiceEntry(m_qfdsInterface);
 			//FDService fdservice;
 			//fdservice.Create();
@@ -89,7 +89,6 @@ Java_org_codeaurora_snapcamextension_MainActivity_setFDFeature(JNIEnv *env, jobj
         {
             m_qfdsQueryData.hQFDService = m_pQFDSHandle;
             m_qfdsInterface.pQuery(m_qfdsQueryData);
-
             QFDSFDSolutionInfo fdSolution =  m_qfdsQueryData.solutionInfo[0];
             int bufferModeIndex = 0;
             for (int32_t i = 0; i < fdSolution.numBufferRequirementOptions; i++)
@@ -181,15 +180,18 @@ Java_org_codeaurora_snapcamextension_MainActivity_setFDFeature(JNIEnv *env, jobj
 
 jint JNICALL
 Java_org_codeaurora_snapcamextension_MainActivity_DestroyFDService(JNIEnv *env, jobject thiz) {
-m_qfdsInterface.pDestroy(m_pQFDSHandle);
-m_pQFDSHandle = nullptr;
-m_bufferIndex     = 0;
-m_FDFrameWidth    = 0;
-m_FDFrameHeight   = 0;
-m_FDFrameStride   = 0;
-m_FDFrameScanline = 0;
-printf("Destroy the fd interface");
-return 0;
+    if(m_pQFDSHandle != nullptr){
+        m_qfdsInterface.
+        pDestroy(m_pQFDSHandle);
+        m_pQFDSHandle = nullptr;
+    }
+    m_bufferIndex     = 0;
+    m_FDFrameWidth    = 0;
+    m_FDFrameHeight   = 0;
+    m_FDFrameStride   = 0;
+    m_FDFrameScanline = 0;
+    printf("Destroy the fd interface");
+    return 0;
 }
 
  jint JNICALL
