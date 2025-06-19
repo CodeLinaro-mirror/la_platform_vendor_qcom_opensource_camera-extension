@@ -16,7 +16,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
-
+import android.widget.Toast;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Menu;
@@ -69,22 +69,24 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        checkPermission();
+        Log.i(TAG,"onCreate mPermissionGrand="+mPermissionGrand);
         if(!mPermissionGrand){
-            return;
+            checkPermission();
         }
-        init();
     }
-private void init(){
+
+private void init() {
+    Log.i(TAG, "init");
     SettingsManager.createInstance(this);
     displayMetrics = new DisplayMetrics();
-    WindowManager wm = (WindowManager)this.getSystemService(Context.WINDOW_SERVICE);
+    WindowManager wm = (WindowManager) this.getSystemService(Context.WINDOW_SERVICE);
     wm.getDefaultDisplay().getMetrics(displayMetrics);
     mUtil = new Util(this);
-    mSettingsManager =SettingsManager.getInstance();
+    mSettingsManager = SettingsManager.getInstance();
     mSettingsManager.initKeyValues(mControlList);
-    nativeTest();
+    //nativeTest();
     initFDService();
+
     String contourV = mSettingsManager.getKeyValue(mSettingsManager.KEY_FACIAL_CONTOUR);
     setFDFeature(Integer.valueOf(contourV));
     setContentView(R.layout.activity_main);
@@ -192,9 +194,11 @@ private void init(){
                 != PackageManager.PERMISSION_GRANTED) {
             permissionsToRequest[0] = Manifest.permission.READ_MEDIA_IMAGES;
             mPermissionGrand = false;
+            Log.i(TAG,"requestPermissions");
             requestPermissions(permissionsToRequest, 1);
         }else{
             mPermissionGrand = true;
+            init();
         }
         return mPermissionGrand;
     }
@@ -339,7 +343,10 @@ private void drawFdFeatures(Bitmap bitmap){
 
     @Override
     protected void onDestroy() {
-        DestroyFDService();
+        Log.i(TAG,"onDestroy");
+        if(mPermissionGrand) {
+            DestroyFDService();
+        }
         super.onDestroy();
     }
 
