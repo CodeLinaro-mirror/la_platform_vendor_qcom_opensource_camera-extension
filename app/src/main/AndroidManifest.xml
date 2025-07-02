@@ -21,6 +21,8 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
         <activity
             android:name=".MainActivity"
             android:icon="@mipmap/ic_snapext"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
