@@ -98,6 +98,9 @@ static const QFDSStatus FDStatusExtBITMLHMXPowerFailure        = FDStatusExtBase
 #define QFDS_VISIBILITY_LOCAL
 #endif // defined(__GNUC__)
 
+// QFDS version: The first 16 bits represent the major version. last 16 bit represent the minor version.
+static int32_t QFDSVersion = 0x00010001;
+
 typedef void* QFDSHandle; ///< FD Service handle
 
 static const int32_t QFDSInvalidValue            = INT32_MIN; ///< Invalid value
@@ -163,6 +166,13 @@ enum QFDSExecutionMode
 {
     QFDSUsecaseStreaming = 0,    ///< Streaming type run, with temporal information available
     QFDSUsecaseNonStreaming      ///< Non-Streaming type run, with no temporal information
+};
+
+/// @brief enumerates the processor type
+enum QFDSProcessorType
+{
+    QFDSProcessorTypeDSP = 0,   ///< DSP for Face Detction
+    QFDSProcessorTypeCPU        ///< CPU for Face Detection
 };
 
 /// @brief Version numbers of the contour results.
@@ -485,23 +495,26 @@ struct QFDSQueryData
 /// @brief QFD service config of face detetction
 struct QFDSFaceConfigs
 {
-    bool                     faceEnable;        ///< To initialize Face Detection or not
-    bool                     landmarkEnable;    ///< To initialize Face Landmark Detection or not
-    bool                     contourEnable;     ///< To initialize Face Contour Detection or not
-    QFDSContourResultVersion contourVersion;    ///< Version of FD FL
-    bool                     maskEnable;        ///< To initialize Face Mask Detection or not
-    bool                     headBodyEnable;    ///< To initialize Head and Body Detection or not
-    bool                     gazeEnable;        ///< To initialize Gaze Detection or not
-    bool                     blinkEnable;       ///< To initialize Blink Detection or not
-    bool                     expressionEnable;  ///< To initialize Face Expression
-    bool                     genderEnable;      ///< To initialize Gender Detection or not
-    bool                     skinToneEnable;    ///< To initialize skin tone or not
+    bool                     faceEnable;                ///< To initialize Face Detection or not
+    bool                     landmarkEnable;            ///< To initialize Face Landmark Detection or not
+    bool                     contourEnable;             ///< To initialize Face Contour Detection or not
+    QFDSContourResultVersion contourVersion;            ///< Version of FD FL
+    bool                     maskEnable;                ///< To initialize Face Mask Detection or not
+    bool                     headBodyEnable;            ///< To initialize Head and Body Detection or not
+    bool                     gazeEnable;                ///< To initialize Gaze Detection or not
+    bool                     blinkEnable;               ///< To initialize Blink Detection or not
+    bool                     expressionEnable;          ///< To initialize Face Expression
+    bool                     genderEnable;              ///< To initialize Gender Detection or not
+    bool                     skinToneEnable;            ///< To initialize skin tone or not
+    bool                     contourVisibilityEnable;   ///< To initialize Contour visibility or not
+    uint8_t                  reserved[16];              ///< Reserved for future use
 };
 
 /// @brief QFD service config of pet detetction
 struct QFDSPetConfigs
 {
-    bool  petEnable;   ///< To initialize Pet Detection or not
+    bool       petEnable;      ///< To initialize Pet Detection or not
+    uint8_t    reserved[31];   ///< Reserved for future use
 };
 
 /// @brief QFD service config information
@@ -529,6 +542,48 @@ struct QFDSInitializeData
     bool              dynamicFPSEnable;              ///< To enable FD Dynamic FPS Control or not
     int32_t           numSets;                       ///< Number of the feature set(s)
     QFDSConfigSet     configSets[QFDSFeatureSetMax]; ///< Configuration list of the feature set(s)
+    QFDSProcessorType processorType;                 ///< QFDS processor type.
+    uint8_t           reserved[8];                   ///< Reserved for future use 8 bytes
+};
+
+/// @brief QFDParameter minimum required verison
+static const int32_t QFDSParameterVersion = 0x00010000;
+
+// @brief Paramter data
+// NOWHINE NC004c: qfds interface is outside of camx namespace and not prefixed with Camx/CSL/Chi/CHX/CDK
+struct QFDSParameterDataHeader
+{
+    uint32_t version;    ///< Version
+    uint32_t size;       ///< Size of this data
+    uint64_t requestId;  ///< Request ID of current frame
+} QFDS_PACKED;
+
+/// @brief FDEngine AEC Type.
+struct QFDSAECInfo
+{
+    bool  valid;    ///< Indicate this data is valid or not
+    float luxIndex; ///< Future scene brightness (consumed by the ISP).
+    float adrcGain; ///< Gain compensation when ADRC is enabled
+};
+
+// @brief Paramter mainline data.
+// A copy of the current version of this structure needs to be saved at the same time, so that the adapter can
+// parse the corresponding version. The version check in SetParameters() is needed to be updated at sametime.
+// QFDSParameterVersion should be updated
+// NOWHINE NC004c: qfds interface is outside of camx namespace and not prefixed with Camx/CSL/Chi/CHX/CDK
+/*struct QFDSParameterData : public QFDSParameterDataHeader
+{
+    QFDSAECInfo aecData;     ///< AEC data
+    uint32_t    averageFPS;  ///< Average FPS
+} QFDS_PACKED;*/
+
+/// @brief QFD service set parameter data structure
+struct QFDSSolutionParameters
+{
+    QFDSHandle        hQFDService;                   ///< Handle of the QFD Service instance
+    int32_t           solutionId;                    ///< ID of the selected FD solution
+    void*             pBuffer;                       ///< Pointer to the array of parameters.
+    uint32_t          bufferSize;                    ///< Buffer size of the parameters
 };
 
 /// @brief QFD service face setting
@@ -676,6 +731,18 @@ public:
         QFDSInitializeData& rInitializeData) = 0;
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /// SetParameters
+    ///
+    /// @brief  FD service set parameter function.
+    ///
+    /// @param  rParameters   Reference to parameter data structure
+    ///
+    /// @return FDStatusSuccess if successful
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    virtual QFDSStatus SetParameters(
+        QFDSSolutionParameters& rParameters) = 0;
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /// Process
     ///
     /// @brief  FD service request processing function.
@@ -749,27 +816,38 @@ typedef QFDSStatus (*QFDSINITIALIZE)(QFDSInitializeData& rInitializeData);
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 typedef QFDSStatus (*QFDSPROCESS)(QFDSRequest& rRequest, QFDSFrameInfo& rFrameInfo, QFDSResults& rResults);
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// @brief Set parameter for a solution.
+///
+/// @param[in] rParameters  Reference to parameter data structure
+///
+/// @return FDStatusSuccess if successful
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+typedef QFDSStatus (*QFDSSetParameter)(QFDSSolutionParameters& rParameters);
+
 /// @brief QFD Service interface entry point.
 struct QFDSInterface
 {
-    uint32_t        size;           ///< Size of this structure. Mismatch in size is a warning to the client that the
-                                    ///  interface used by the client does not match the interface used by the library
+    uint32_t         size;           ///< Size of this structure. Mismatch in size is a warning to the client that the
+                                     ///  interface used by the client does not match the interface used by the library
 
-    uint32_t        majorVersion;   ///< Major version of the interface. Mismatch in major version is a fatal error that
-                                    ///  the interface used by the client is incompatible to the interface used by the library.
+    uint32_t         majorVersion;   ///< Major version of the interface. Mismatch in major version is a fatal error that
+                                     ///  the interface used by the client is incompatible to the interface used by the library.
 
-    uint32_t        minorVersion;   ///< Minor version of the interface. Mismatch in minor version but not in major
-                                    ///  number is not an error condition.
+    uint32_t         minorVersion;   ///< Minor version of the interface. Mismatch in minor version but not in major
+                                     ///  number is not an error condition.
 
-    QFDSCREATE      pCreate;        ///< Function used to create an FD Service.
+    QFDSCREATE       pCreate;        ///< Function used to create an FD Service.
 
-    QFDSDESTORY     pDestroy;       ///< Function used to destroy an FD Service
+    QFDSDESTORY      pDestroy;       ///< Function used to destroy an FD Service
 
-    QFDSQUERYINFO   pQuery;         ///< Function uesd to query solution information and buffer requiremnets
+    QFDSQUERYINFO    pQuery;         ///< Function uesd to query solution information and buffer requiremnets
 
-    QFDSINITIALIZE  pInitialize;    ///< Function used to initialize an FD Service.
+    QFDSINITIALIZE   pInitialize;    ///< Function used to initialize an FD Service.
 
-    QFDSPROCESS     pProcess;       ///< Function used to process frame requests and get results.
+    QFDSPROCESS      pProcess;       ///< Function used to process frame requests and get results.
+
+    QFDSSetParameter pSetParameters; ///< Function used to set some parameters at per frame
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
